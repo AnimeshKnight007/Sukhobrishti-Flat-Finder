@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   Building2,
   CheckCircle2,
+  Circle,
   Eye,
   EyeOff,
   Lock,
@@ -16,6 +17,39 @@ import {
   User,
   UserPlus,
 } from 'lucide-react';
+
+const PASSWORD_RULES = [
+  {
+    id: 'length',
+    label: 'At least 8 characters',
+    shortLabel: '8+ characters',
+    test: (value) => value.length >= 8,
+  },
+  {
+    id: 'uppercase',
+    label: 'At least 1 uppercase letter (A-Z)',
+    shortLabel: 'an uppercase letter (A-Z)',
+    test: (value) => /[A-Z]/.test(value),
+  },
+  {
+    id: 'lowercase',
+    label: 'At least 1 lowercase letter (a-z)',
+    shortLabel: 'a lowercase letter (a-z)',
+    test: (value) => /[a-z]/.test(value),
+  },
+  {
+    id: 'number',
+    label: 'At least 1 number (0-9)',
+    shortLabel: 'a number (0-9)',
+    test: (value) => /\d/.test(value),
+  },
+  {
+    id: 'special',
+    label: 'At least 1 special character (!@#$%^&*, etc.)',
+    shortLabel: 'a special character',
+    test: (value) => /[^A-Za-z0-9\s]/.test(value),
+  },
+];
 
 function validateIdentifier(rawValue) {
   const trimmed = rawValue.trim();
@@ -66,9 +100,16 @@ function validateIdentifier(rawValue) {
   };
 }
 
-function validatePassword(value) {
+function validatePassword(value, isSignup = false) {
   if (!value) {
     return 'Please enter your password.';
+  }
+  if (isSignup) {
+    const unmet = PASSWORD_RULES.filter((rule) => !rule.test(value));
+    if (unmet.length > 0) {
+      return `Password is missing: ${unmet.map((rule) => rule.shortLabel).join(', ')}.`;
+    }
+    return '';
   }
   if (value.length < 6) {
     return 'Password must be at least 6 characters long.';
@@ -164,14 +205,14 @@ export default function Login({ user, onLogin, onLogout, initialMode = 'login' }
     if (submitted || errors.password) {
       setErrors((prev) => ({
         ...prev,
-        password: validatePassword(nextValue),
+        password: validatePassword(nextValue, mode === 'signup'),
       }));
     }
   };
 
   const handleFillDemo = () => {
     setIdentifier('ananya.sen@example.com');
-    setPassword('demo1234');
+    setPassword('Demo@1234');
     if (mode === 'signup') {
       setFullName('Ananya Sen');
     }
@@ -183,7 +224,7 @@ export default function Login({ user, onLogin, onLogout, initialMode = 'login' }
     setSubmitted(true);
 
     const identifierCheck = validateIdentifier(identifier);
-    const passwordError = validatePassword(password);
+    const passwordError = validatePassword(password, mode === 'signup');
     const fullNameError = mode === 'signup' ? validateFullName(fullName) : '';
 
     const nextErrors = {
@@ -215,6 +256,12 @@ export default function Login({ user, onLogin, onLogout, initialMode = 'login' }
   };
 
   const isSignup = mode === 'signup';
+  const metRulesCount = PASSWORD_RULES.filter((rule) => rule.test(password)).length;
+  const allPasswordRulesMet = metRulesCount === PASSWORD_RULES.length;
+  const passwordDescribedBy =
+    [isSignup ? 'auth-password-rules' : null, errors.password ? 'auth-password-error' : null]
+      .filter(Boolean)
+      .join(' ') || undefined;
 
   return (
     <section className="mx-auto w-full max-w-md px-4 py-8 sm:px-6 sm:py-12">
@@ -231,7 +278,7 @@ export default function Login({ user, onLogin, onLogout, initialMode = 'login' }
       {user ? (
         <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
           <div className="mb-5 flex items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-700">
               <CheckCircle2 className="h-6 w-6" />
             </div>
             <div>
@@ -309,7 +356,7 @@ export default function Login({ user, onLogin, onLogout, initialMode = 'login' }
                   <Building2 className="h-4 w-4" />
                 </span>
                 <span className="rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold text-teal-900">
-                  Sukhobrishti Account
+                  Flat Finder Account
                 </span>
               </div>
               <h1 className="font-display text-2xl font-bold tracking-tight text-stone-900">
@@ -447,7 +494,9 @@ export default function Login({ user, onLogin, onLogout, initialMode = 'login' }
                 >
                   Password
                 </label>
-                <span className="text-[11px] text-stone-500">Min. 6 characters</span>
+                <span className="text-[11px] text-stone-500">
+                  {isSignup ? '8+ chars, strong password' : 'Min. 6 characters'}
+                </span>
               </div>
               <div className="relative">
                 <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-stone-400" />
@@ -460,7 +509,7 @@ export default function Login({ user, onLogin, onLogout, initialMode = 'login' }
                   onChange={handlePasswordChange}
                   placeholder="Enter your password"
                   aria-invalid={Boolean(errors.password)}
-                  aria-describedby={errors.password ? 'auth-password-error' : undefined}
+                  aria-describedby={passwordDescribedBy}
                   className={`w-full rounded-xl border py-2.5 pr-11 pl-10 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:outline-none focus:ring-2 ${
                     errors.password
                       ? 'border-rose-400 bg-rose-50/30 focus:border-rose-600 focus:ring-rose-600/15'
@@ -486,6 +535,45 @@ export default function Login({ user, onLogin, onLogout, initialMode = 'login' }
                   <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                   <span>{errors.password}</span>
                 </p>
+              )}
+              {isSignup && (
+                <div
+                  id="auth-password-rules"
+                  className="mt-2.5 rounded-xl border border-stone-200/80 bg-[#FAFAF8] p-3"
+                >
+                  <div className="mb-2 flex items-center justify-between">
+                    <span className="text-[11px] font-semibold text-stone-700">
+                      Password requirements
+                    </span>
+                    <span
+                      className={`text-[11px] font-semibold ${
+                        allPasswordRulesMet ? 'text-emerald-700' : 'text-stone-500'
+                      }`}
+                    >
+                      {metRulesCount}/{PASSWORD_RULES.length} met
+                    </span>
+                  </div>
+                  <ul className="space-y-1.5">
+                    {PASSWORD_RULES.map((rule) => {
+                      const passed = rule.test(password);
+                      return (
+                        <li
+                          key={rule.id}
+                          className={`flex items-center gap-2 text-xs transition-colors ${
+                            passed ? 'font-medium text-emerald-700' : 'text-stone-500'
+                          }`}
+                        >
+                          {passed ? (
+                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                          ) : (
+                            <Circle className="h-3.5 w-3.5 shrink-0 text-stone-300" />
+                          )}
+                          <span>{rule.label}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
               )}
             </div>
 
