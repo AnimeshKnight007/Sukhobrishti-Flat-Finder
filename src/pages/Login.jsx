@@ -12,7 +12,6 @@ import {
   LogIn,
   LogOut,
   Mail,
-  ShieldCheck,
   Sparkles,
   User,
   UserPlus,
@@ -283,7 +282,7 @@ export default function Login({ user, onLogin, onLogout, initialMode = 'login' }
             </div>
             <div>
               <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
-                Demo Session Active
+                Signed In
               </span>
               <h1 className="mt-1 font-display text-xl font-bold tracking-tight text-stone-900 sm:text-2xl">
                 {lastAction === 'signup' ? 'Account Created!' : 'Welcome Back!'}
@@ -293,8 +292,8 @@ export default function Login({ user, onLogin, onLogout, initialMode = 'login' }
 
           <p className="text-sm leading-relaxed text-stone-600">
             {lastAction === 'signup'
-              ? 'Your demo Sukhobrishti profile is ready. You can now explore direct-owner listings or post your flat.'
-              : 'You are signed in to your demo Sukhobrishti Flat Finder session.'}
+              ? 'Your Flat Finder account is ready. You can now explore direct-owner listings or post your flat.'
+              : 'You are signed in to your Flat Finder account.'}
           </p>
 
           <div className="mt-5 rounded-2xl border border-stone-200/90 bg-[#FAFAF8] p-4">
@@ -582,7 +581,7 @@ export default function Login({ user, onLogin, onLogout, initialMode = 'login' }
               className="mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-teal-800 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-teal-900"
             >
               {isSignup ? <UserPlus className="h-4 w-4" /> : <LogIn className="h-4 w-4" />}
-              <span>{isSignup ? 'Create Demo Account' : 'Login'}</span>
+              <span>{isSignup ? 'Create Account' : 'Login'}</span>
             </button>
           </form>
 
@@ -612,12 +611,6 @@ export default function Login({ user, onLogin, onLogout, initialMode = 'login' }
               {isSignup ? 'Log in' : 'Sign up'}
             </button>
           </p>
-
-          {/* Demo Disclaimer */}
-          <div className="mt-5 flex items-center justify-center gap-1.5 border-t border-stone-100 pt-4 text-[11px] text-stone-500">
-            <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-teal-700" />
-            <span>Frontend demo mode — no real server or credentials stored.</span>
-          </div>
         </div>
       )}
     </section>
